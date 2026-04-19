@@ -1,0 +1,92 @@
+---
+services:
+  iptv-stream-proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: iptv-stream-proxy
+    ports:
+      - "8102:8000"
+    environment:
+      # URL base do proxy (opcional - se nao definido, usa o host do request)
+      # PROXY_BASE_URL: "http://localhost:8000"
+
+      # Timeout em segundos para considerar viewer inativo
+      VIEWER_TIMEOUT: "3600.0"
+
+      # Aceleracao por hardware:
+      #   nvenc  = NVIDIA GPU (requer --gpus all ou device NVIDIA)
+      #   vaapi  = Intel/AMD GPU (requer /dev/dri mapeado)
+      #   qsv    = Intel Quick Sync (requer /dev/dri mapeado)
+      #   none   = forcamente CPU (libx264)
+      HW_ACCEL: "vaapi"
+
+      # Diretorio de cache (usara /dev/shm para performance)
+      CACHE_DIR: "/dev/shm/iptv-stream-proxy"
+
+      # Diretorio de persistencia de dados (URL mappings)
+      DATA_DIR: "/app/data"
+
+      # TTL do cache de playlists em segundos (24h = 86400)
+      PLAYLIST_CACHE_TTL: "600"
+
+      # Modo single worker: quando ativado (1), mata outros workers ao iniciar um novo.
+      SINGLE_WORKER_MODE: "1"
+
+      # Timeout do pre-buffering em segundos (antes de retornar 502)
+      PRE_BUFFER_TIMEOUT: "30.0"
+
+      # Numero minimo de segmentos antes de retornar o manifest
+      PRE_BUFFER_MIN_SEGMENTS: "1"
+
+      # TTL de segmentos em RAM em segundos (default: 10 min)
+      SEGMENT_MAX_AGE_SECONDS: "600"
+
+      # Tamanho maximo do cache de RAM em MB (0 = ilimitado)
+      CACHE_MAX_SIZE_MB: "800"
+
+      # Senha do dashboard (se nao definido → modo dev, sem login)
+      DASHBOARD_PASSWORD: "mudasenha"
+
+      BLOCKED_KEYWORDS: "adult,porno,xxx,sex"
+
+    volumes:
+      # Volume persistente para mapeamento de URLs e cache de playlists
+      - ./iptv-stream-proxy:/app/data
+
+    # Tmpfs para cache em RAM (melhor performance)
+    tmpfs:
+      - /dev/shm/iptv-stream-proxy:size=1G,mode=777
+
+    # ─── Aceleracao por hardware ─────────────────────────────────────────
+    # Descomente a secao apropriada para seu hardware:
+
+    # NVIDIA GPU (requer NVIDIA Container Toolkit instalado no host):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+    # Intel VAAPI / QSV (Integrated Graphics):
+    devices:
+      - /dev/dri:/dev/dri
+
+    # AMD GPU (VAAPI):
+    # devices:
+    #   - /dev/dri:/dev/dri
+    #   - /dev/kfd:/dev/kfd
+    # ──────────────────────────────────────────────────────────────────────
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+    # Reinicia automaticamente
+    restart: unless-stopped

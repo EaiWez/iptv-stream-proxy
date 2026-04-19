@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Dashboard</title>
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+			background: #0d1117;
+			color: #c9d1d9;
+			min-height: 100vh;
+			padding: 24px;
+		}
+
+		.header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 24px;
+		}
+
+		h1 {
+			font-size: 28px;
+			font-weight: 600;
+			color: #58a6ff;
+		}
+
+		.subtitle {
+			color: #8b949e;
+			font-size: 14px;
+			margin-bottom: 32px;
+		}
+
+		.logout-btn {
+			padding: 8px 16px;
+			background: transparent;
+			border: 1px solid #30363d;
+			color: #8b949e;
+			border-radius: 6px;
+			cursor: pointer;
+			font-size: 13px;
+			text-decoration: none;
+		}
+
+		.logout-btn:hover {
+			border-color: #f85149;
+			color: #f85149;
+		}
+
+		.status-dot {
+			display: inline-block;
+			width: 10px;
+			height: 10px;
+			border-radius: 50%;
+			background: #238636;
+			margin-right: 8px;
+			animation: pulse 2s infinite;
+		}
+
+		@keyframes pulse {
+
+			0%,
+			100% {
+				opacity: 1;
+			}
+
+			50% {
+				opacity: 0.4;
+			}
+		}
+
+		/* Métricas */
+		.metrics {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 16px;
+			margin-bottom: 24px;
+		}
+
+		.metric-card {
+			background: #161b22;
+			border: 1px solid #30363d;
+			border-radius: 12px;
+			padding: 20px;
+		}
+
+		.metric-card .label {
+			font-size: 13px;
+			color: #8b949e;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			margin-bottom: 8px;
+		}
+
+		.metric-card .value {
+			font-size: 32px;
+			font-weight: 700;
+			color: #f0f6fc;
+		}
+
+		.metric-card .unit {
+			font-size: 14px;
+			color: #8b949e;
+			margin-left: 4px;
+		}
+
+		.metric-card .detail {
+			font-size: 12px;
+			color: #8b949e;
+			margin-top: 6px;
+		}
+
+		.progress-bar {
+			height: 6px;
+			background: #21262d;
+			border-radius: 3px;
+			margin-top: 10px;
+			overflow: hidden;
+		}
+
+		.progress-bar .fill {
+			height: 100%;
+			border-radius: 3px;
+			transition: width 0.5s ease;
+		}
+
+		.fill-green {
+			background: #238636;
+		}
+
+		.fill-yellow {
+			background: #d29922;
+		}
+
+		.fill-red {
+			background: #da3633;
+		}
+
+		/* Ações rápidas */
+		.actions {
+			display: flex;
+			gap: 12px;
+			margin-bottom: 24px;
+			flex-wrap: wrap;
+		}
+
+		.btn {
+			padding: 10px 18px;
+			border: none;
+			border-radius: 8px;
+			cursor: pointer;
+			font-size: 14px;
+			font-weight: 500;
+			color: #fff;
+		}
+
+		.btn-danger {
+			background: #da3633;
+		}
+
+		.btn-danger:hover {
+			background: #f85149;
+		}
+
+		.btn-warning {
+			background: #9e6a03;
+		}
+
+		.btn-warning:hover {
+			background: #d29922;
+		}
+
+		.btn-secondary {
+			background: #30363d;
+		}
+
+		.btn-secondary:hover {
+			background: #484f58;
+		}
+
+		.btn-sm {
+			padding: 4px 10px;
+			font-size: 12px;
+			border-radius: 6px;
+		}
+
+		/* URL Builder */
+		.url-builder {
+			background: #161b22;
+			border: 1px solid #30363d;
+			border-radius: 12px;
+			padding: 20px;
+			margin-bottom: 24px;
+		}
+
+		.url-builder h3 {
+			font-size: 16px;
+			color: #58a6ff;
+			margin-bottom: 12px;
+		}
+
+		.builder-row {
+			display: flex;
+			gap: 12px;
+			align-items: center;
+			flex-wrap: wrap;
+			margin-bottom: 12px;
+		}
+
+		.builder-row input[type="text"] {
+			flex: 1;
+			min-width: 200px;
+			padding: 10px 14px;
+			border-radius: 8px;
+			border: 1px solid #30363d;
+			background: #0d1117;
+			color: #c9d1d9;
+			font-size: 14px;
+			outline: none;
+		}
+
+		.builder-row input[type="text"]:focus {
+			border-color: #58a6ff;
+		}
+
+		.builder-checks {
+			display: flex;
+			gap: 16px;
+			margin-bottom: 12px;
+		}
+
+		.builder-checks label {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			font-size: 14px;
+			color: #c9d1d9;
+			cursor: pointer;
+		}
+
+		.result-box {
+			display: none;
+			margin-top: 12px;
+			padding: 12px;
+			background: #0d1117;
+			border: 1px solid #30363d;
+			border-radius: 8px;
+		}
+
+		.result-box.visible {
+			display: flex;
+			gap: 8px;
+			align-items: center;
+		}
+
+		.result-box input {
+			flex: 1;
+			padding: 10px 14px;
+			border-radius: 8px;
+			border: 1px solid #30363d;
+			background: #161b22;
+			color: #3fb950;
+			font-size: 13px;
+			font-family: 'SF Mono', 'Fira Code', monospace;
+			outline: none;
+		}
+
+		/* Tabela */
+		h2 {
+			font-size: 20px;
+			font-weight: 600;
+			color: #c9d1d9;
+			margin-bottom: 16px;
+		}
+
+		.channels-table {
+			background: #161b22;
+			border: 1px solid #30363d;
+			border-radius: 12px;
+			overflow: hidden;
+		}
+
+		table {
+			width: 100%;
+			border-collapse: collapse;
+		}
+
+		thead th {
+			background: #21262d;
+			padding: 12px 16px;
+			text-align: left;
+			font-size: 12px;
+			font-weight: 600;
+			color: #8b949e;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			border-bottom: 1px solid #30363d;
+		}
+
+		tbody td {
+			padding: 12px 16px;
+			border-bottom: 1px solid #21262d;
+			font-size: 14px;
+			vertical-align: middle;
+		}
+
+		tbody tr:last-child td {
+			border-bottom: none;
+		}
+
+		tbody tr:hover {
+			background: #1c2128;
+		}
+
+		.channel-name {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.channel-logo {
+			width: 32px;
+			height: 32px;
+			border-radius: 6px;
+			object-fit: contain;
+			background: #21262d;
+			flex-shrink: 0;
+		}
+
+		.channel-logo-placeholder {
+			width: 32px;
+			height: 32px;
+			border-radius: 6px;
+			background: #30363d;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 14px;
+			color: #8b949e;
+			flex-shrink: 0;
+		}
+
+		.badge {
+			display: inline-block;
+			padding: 3px 10px;
+			border-radius: 12px;
+			font-size: 12px;
+			font-weight: 500;
+		}
+
+		.badge-green {
+			background: #23863633;
+			color: #3fb950;
+			border: 1px solid #23863666;
+		}
+
+		.badge-red {
+			background: #da363333;
+			color: #f85149;
+			border: 1px solid #da363366;
+		}
+
+		.badge-yellow {
+			background: #d2992233;
+			color: #d29922;
+			border: 1px solid #d2992266;
+		}
+
+		.group-tag {
+			background: #30363d;
+			color: #c9d1d9;
+			padding: 2px 8px;
+			border-radius: 6px;
+			font-size: 12px;
+		}
+
+		.empty-state {
+			text-align: center;
+			padding: 48px 16px;
+			color: #8b949e;
+		}
+
+		.empty-state svg {
+			width: 48px;
+			height: 48px;
+			margin-bottom: 16px;
+			opacity: 0.4;
+		}
+
+		.last-update {
+			text-align: right;
+			font-size: 12px;
+			color: #8b949e;
+			margin-top: 8px;
+		}
+
+		/* Toast */
+		.toast {
+			position: fixed;
+			bottom: 24px;
+			right: 24px;
+			padding: 12px 20px;
+			background: #161b22;
+			border: 1px solid #30363d;
+			border-radius: 8px;
+			color: #c9d1d9;
+			font-size: 14px;
+			z-index: 9999;
+			opacity: 0;
+			transform: translateY(10px);
+			transition: all 0.3s ease;
+		}
+
+		.toast.show {
+			opacity: 1;
+			transform: translateY(0);
+		}
+
+		@media (max-width: 768px) {
+			body {
+				padding: 16px;
+			}
+
+			.metrics {
+				grid-template-columns: 1fr 1fr;
+			}
+
+			.actions {
+				flex-direction: column;
+			}
+
+			table {
+				font-size: 13px;
+			}
+
+			thead th,
+			tbody td {
+				padding: 8px 10px;
+			}
+		}
+	</style>
+</head>
+
+<body>
+
+	<div class="header">
+		<h1><span class="status-dot"></span>Dashboard</h1>
+		<a class="logout-btn" href="/dashboard/logout">⏻ Sair</a>
+	</div>
+	<p class="subtitle">Monitoramento em tempo real dos workers e cache</p>
+
+	<!-- Métricas -->
+	<div class="metrics" id="metrics"></div>
+
+	<!-- Ações rápidas -->
+	<div class="actions">
+		<button class="btn btn-danger" onclick="clearRamCache()">🗑 Limpar Cache RAM</button>
+		<button class="btn btn-warning" onclick="clearPlaylistCache()">📄 Limpar Cache Playlists</button>
+	</div>
+
+	<!-- URL Builder -->
+	<div class="url-builder">
+		<h3>🔗 URL Builder</h3>
+		<div class="builder-row">
+			<input type="text" id="playlist-url" placeholder="Cole aqui a URL da playlist M3U...">
+			<button class="btn btn-secondary" onclick="generateUrl()">Gerar Link</button>
+		</div>
+		<div class="builder-checks">
+			<label>
+				<input type="checkbox" id="chk-vods" checked>
+				Remove VODs
+			</label>
+			<label>
+				<input type="checkbox" id="chk-chunked">
+				Chunked encoding
+			</label>
+		</div>
+		<div class="result-box" id="result-box">
+			<input type="text" id="result-url" readonly>
+			<button class="btn btn-secondary btn-sm" onclick="copyUrl()">📋 Copiar</button>
+		</div>
+	</div>
+
+	<!-- Tabela de canais -->
+	<h2>Canais Ativos</h2>
+	<div class="channels-table" id="channels-table">
+		<div class="empty-state">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<rect x="2" y="3" width="20" height="14" rx="2" />
+				<line x1="8" y1="21" x2="16" y2="21" />
+				<line x1="12" y1="17" x2="12" y2="21" />
+			</svg>
+			<p>Nenhum canal ativo</p>
+		</div>
+	</div>
+
+	<!-- Histórico de Canais Assistidos -->
+	<h2>📺 Últimos Canais Assistidos</h2>
+	<div class="channels-table" id="watch-history-table">
+		<div class="empty-state">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<circle cx="12" cy="12" r="10"/>
+				<polyline points="12,6 12,12 16,14"/>
+			</svg>
+			<p>Nenhum canal assistido ainda</p>
+		</div>
+	</div>
+
+	<p class="last-update" id="last-update"></p>
+
+	<!-- Toast -->
+	<div class="toast" id="toast"></div>
+
+	<script>
+		let evtSource = new EventSource('/dashboard/events');
+		let sseAuthError = false;
+
+		evtSource.onmessage = function (e) {
+			const data = JSON.parse(e.data);
+			renderMetrics(data);
+			renderChannels(data.channels || []);
+			renderWatchHistory(data.watch_active || [], data.watch_history || []);
+			updateLastUpdate();
+		};
+
+		// Evento especial de erro de auth — para de reconectar
+		evtSource.addEventListener('auth_error', function () {
+			sseAuthError = true;
+			evtSource.close();
+			window.location.href = '/dashboard';
+		});
+
+		evtSource.onerror = function () {
+			if (sseAuthError) return;
+			document.getElementById('last-update').textContent = '⚠️ Conexão perdida — reconectando...';
+		};
+
+		// Fechar EventSource ao sair da página
+		window.addEventListener('beforeunload', function () {
+			if (evtSource) evtSource.close();
+		});
+
+		function showToast(msg) {
+			const t = document.getElementById('toast');
+			t.textContent = msg;
+			t.classList.add('show');
+			setTimeout(() => t.classList.remove('show'), 3000);
+		}
+
+		// ── URL Builder ──
+		function generateUrl() {
+			const input = document.getElementById('playlist-url').value.trim();
+			if (!input) {
+				showToast('⚠️ Cole a URL da playlist');
+				return;
+			}
+
+			const removeVods = document.getElementById('chk-vods').checked;
+			const chunked = document.getElementById('chk-chunked').checked;
+			const params = new URLSearchParams();
+			params.set('url', input);
+			params.set('remove_vods', removeVods ? 'true' : 'false');
+			params.set('chunked', chunked ? 'true' : 'false');
+
+			const proxyUrl = window.location.origin + '/playlist?' + params.toString();
+			const box = document.getElementById('result-box');
+			document.getElementById('result-url').value = proxyUrl;
+			box.classList.add('visible');
+		}
+
+		function copyUrl() {
+			const input = document.getElementById('result-url');
+			input.select();
+			navigator.clipboard.writeText(input.value).then(() => {
+				showToast('✅ URL copiada!');
+			}).catch(() => {
+				document.execCommand('copy');
+				showToast('✅ URL copiada!');
+			});
+		}
+
+		// ── Ações admin ──
+		async function stopChannel(channelId) {
+			if (!confirm('Parar canal ' + channelId + '?')) return;
+			try {
+				const res = await fetch('/admin/stop-channel/' + encodeURIComponent(channelId), { method: 'POST' });
+				const data = await res.json();
+				showToast(data.message || (res.ok ? 'Canal parado' : 'Erro'));
+			} catch (e) {
+				showToast('⚠️ Erro ao parar canal');
+			}
+		}
+
+		async function clearRamCache() {
+			if (!confirm('Limpar todo o cache de RAM?')) return;
+			try {
+				const res = await fetch('/admin/clear-ram-cache', { method: 'POST' });
+				const data = await res.json();
+				showToast(data.message || (res.ok ? 'Cache RAM limpo' : 'Erro'));
+			} catch (e) {
+				showToast('⚠️ Erro ao limpar RAM cache');
+			}
+		}
+
+		async function clearPlaylistCache() {
+			if (!confirm('Limpar cache de playlists?')) return;
+			try {
+				const res = await fetch('/admin/clear-playlist-cache', { method: 'POST' });
+				const data = await res.json();
+				showToast(data.message || (res.ok ? 'Cache de playlists limpo' : 'Erro'));
+			} catch (e) {
+				showToast('⚠️ Erro ao limpar playlist cache');
+			}
+		}
+
+		// ── Render ──
+		function renderMetrics(data) {
+			const ramPct = data.ram_percent || 0;
+			const ramFill = Math.min(ramPct, 100);
+			let ramClass = 'fill-green';
+			if (ramPct > 80) ramClass = 'fill-red';
+			else if (ramPct > 50) ramClass = 'fill-yellow';
+
+			document.getElementById('metrics').innerHTML = `
+    <div class="metric-card">
+      <div class="label">Canais Ativos</div>
+      <div class="value">${data.active_workers || 0}</div>
+      <div class="detail">Workers FFmpeg rodando</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">Cache RAM</div>
+      <div class="value">${data.cache_ram_mb || 0}<span class="unit">MB</span></div>
+      <div class="detail">${data.ram_used_mb || 0} / ${data.ram_total_mb || 0} MB</div>
+      <div class="progress-bar"><div class="fill ${ramClass}" style="width:${ramFill}%"></div></div>
+    </div>
+    <div class="metric-card">
+      <div class="label">RAM Disponível</div>
+      <div class="value">${data.ram_available_mb || 0}<span class="unit">MB</span></div>
+      <div class="detail">${(100 - (data.ram_percent || 0)).toFixed(1)}% livre</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">Cache Playlists</div>
+      <div class="value">${data.playlist_cache_files || 0}</div>
+      <div class="detail">Arquivos em disco</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">URL Map</div>
+      <div class="value">${data.url_map_size || 0}</div>
+      <div class="detail">Mapeamentos salvos</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">Uptime</div>
+      <div class="value">${formatUptime(data.uptime_seconds || 0)}</div>
+      <div class="detail">Tempo ligado</div>
+    </div>
+  `;
+		}
+
+		function renderChannels(channels) {
+			const container = document.getElementById('channels-table');
+			if (!channels.length) {
+				container.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+        <p>Nenhum canal ativo</p>
+      </div>
+    `;
+				return;
+			}
+
+			let html = `<table>
+    <thead><tr>
+      <th>Canal</th>
+      <th>Grupo</th>
+      <th>Status</th>
+      <th>Cache</th>
+      <th>Falhas</th>
+      <th>Ações</th>
+    </tr></thead><tbody>`;
+
+			for (const ch of channels) {
+				const logoHtml = ch.logo
+					? `<img class="channel-logo" src="${escapeHtml(ch.logo)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" alt="">
+         <div class="channel-logo-placeholder" style="display:none">${ch.name ? ch.name.charAt(0).toUpperCase() : '?'}</div>`
+					: `<div class="channel-logo-placeholder">${ch.name ? ch.name.charAt(0).toUpperCase() : '?'}</div>`;
+
+				const statusBadge = ch.running
+					? (ch.viewers ? '<span class="badge badge-green">Streaming</span>' : '<span class="badge badge-yellow">Sem viewers</span>')
+					: '<span class="badge badge-red">Parado</span>';
+
+				const failBadge = (ch.failures || 0) === 0
+					? '<span class="badge badge-green">0</span>'
+					: (ch.failures < 3
+						? `<span class="badge badge-yellow">${ch.failures}</span>`
+						: `<span class="badge badge-red">${ch.failures}</span>`);
+
+				html += `<tr>
+      <td><div class="channel-name">${logoHtml}<span>${escapeHtml(ch.name || 'Desconhecido')}</span></div></td>
+      <td><span class="group-tag">${escapeHtml(ch.group || '—')}</span></td>
+      <td>${statusBadge}</td>
+      <td>${(ch.cache_mb || 0).toFixed(1)} MB</td>
+      <td>${failBadge}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="stopChannel('${escapeHtml(ch.channel_id)}')">🛑 Parar</button>
+      </td>
+    </tr>`;
+			}
+
+			html += '</tbody></table>';
+			container.innerHTML = html;
+		}
+
+		function updateLastUpdate() {
+			const now = new Date();
+			document.getElementById('last-update').textContent =
+				`Última atualização: ${now.toLocaleTimeString('pt-BR')}`;
+		}
+
+		function formatUptime(seconds) {
+			const h = Math.floor(seconds / 3600);
+			const m = Math.floor((seconds % 3600) / 60);
+			const s = Math.floor(seconds % 60);
+			if (h > 0) return `${h}h ${m}m`;
+			if (m > 0) return `${m}m ${s}s`;
+			return `${s}s`;
+		}
+
+		function escapeHtml(str) {
+			const div = document.createElement('div');
+			div.textContent = str;
+			return div.innerHTML;
+		}
+
+		function formatWatchTime(seconds) {
+			const s = Math.floor(seconds);
+			const m = Math.floor(s / 60);
+			const h = Math.floor(m / 60);
+			if (h > 0) return `${h}h ${m % 60}m`;
+			if (m > 0) return `${m}m ${s % 60}s`;
+			return `${s}s`;
+		}
+
+		function timeAgo(timestamp) {
+			const diff = Math.floor(Date.now() / 1000 - timestamp);
+			if (diff < 60) return 'agora';
+			if (diff < 3600) return `${Math.floor(diff / 60)}min atrás`;
+			if (diff < 86400) return `${Math.floor(diff / 3600)}h atrás`;
+			return `${Math.floor(diff / 86400)}d atrás`;
+		}
+
+		function renderWatchHistory(active, completed) {
+			const container = document.getElementById('watch-history-table');
+			const all = [];
+
+			// Sessões ativas primeiro
+			for (const s of active) {
+				all.push({
+					...s,
+					isActive: true,
+				});
+			}
+			// Depois completadas
+			for (const s of completed) {
+				all.push({
+					...s,
+					isActive: false,
+				});
+			}
+
+			if (!all.length) {
+				container.innerHTML = `
+					<div class="empty-state">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<circle cx="12" cy="12" r="10"/>
+							<polyline points="12,6 12,12 16,14"/>
+						</svg>
+						<p>Nenhum canal assistido ainda</p>
+					</div>
+				`;
+				return;
+			}
+
+			let html = `<table>
+				<thead><tr>
+					<th>Canal</th>
+					<th>Grupo</th>
+					<th>Tempo Assistido</th>
+					<th>Segmentos</th>
+					<th>Status</th>
+					<th>Último Acesso</th>
+				</tr></thead><tbody>`;
+
+			for (const s of all) {
+				const statusBadge = s.isActive
+					? '<span class="badge badge-green">Assistindo</span>'
+					: '<span class="badge badge-gray">Encerrado</span>';
+
+				html += `<tr>
+					<td>${escapeHtml(s.channel_name || s.channel_id.slice(0, 12))}</td>
+					<td><span class="group-tag">${escapeHtml(s.group || '—')}</span></td>
+					<td>${formatWatchTime(s.watched_seconds || 0)}</td>
+					<td>${s.segment_count || 0}</td>
+					<td>${statusBadge}</td>
+					<td>${timeAgo(s.last_request || 0)}</td>
+				</tr>`;
+			}
+
+			html += '</tbody></table>';
+			container.innerHTML = html;
+		}
+	</script>
+</body>
+
+</html>
